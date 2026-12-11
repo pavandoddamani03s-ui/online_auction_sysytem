@@ -1,0 +1,21 @@
+# The deployable site is the React + Vite app in /frontend.
+# (/backend is an Express + MongoDB + Socket.IO server that is not deployed by this build.)
+[build]
+  base = "frontend"
+  # node_modules is committed to the repo from a Windows machine:
+  # - it only contains Windows esbuild/rollup binaries, so `npm install` is
+  #   run first to fetch the matching Linux binaries (otherwise esbuild picks
+  #   up a different-version binary from the build image and fails);
+  # - the node_modules/.bin scripts (e.g. vite) lack the executable bit.
+  command = "npm install --no-audit --no-fund && chmod +x node_modules/.bin/* && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Client-side routing (react-router BrowserRouter): serve index.html for
+# deep links such as /login or /auction/:id.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
